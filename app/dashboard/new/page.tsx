@@ -35,7 +35,7 @@ export default function NewArticleRoute() {
                     return;
                 }
                 const FetchArticle = await fetch(`/api/article?id=${id}`)
-                const ArticleData = await FetchArticle.json();
+                const ArticleData = await FetchArticle.json().catch(() => ({ error: "The server took too long to respond. Please try again." }));
                 if (!FetchArticle.ok) {
                     throw new Error(ArticleData.error);
                 }
@@ -47,7 +47,9 @@ export default function NewArticleRoute() {
                     setArticle('Your have reached the maximum articles limit. Please buy subscription to continue.')
                 }
             } catch (err) {
-                setArticle('Either the video is too long or the transcript for the video is not available. Please try a different video.')
+                setArticle(err instanceof Error && err.message
+                    ? err.message
+                    : 'Something went wrong while generating the article. Please try again.')
                 
 
             }
